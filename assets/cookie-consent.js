@@ -28,6 +28,21 @@
     }
   }
 
+  // In Europe, Google's certified consent platform (loaded by the AdSense
+  // script on every page) is the one and only consent dialog: it collects the
+  // IAB TCF consent that ad requests must carry and, with Consent Mode turned
+  // on in AdSense, also updates Google Analytics. Two dialogs on one page
+  // confuse visitors, and Google treats a second dialog as a competing CMP.
+  // This banner is kept for pages without the AdSense script and for visitors
+  // outside Europe who open Cookie Settings.
+  function googleCmpOnPage() {
+    return !!(document.querySelector && document.querySelector('script[src*="pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"]'));
+  }
+
+  function googleCmpOwnsConsent() {
+    return inEurope() && googleCmpOnPage();
+  }
+
   // What is in force right now: the saved choice, or the regional default.
   function effectivePreferences() {
     return getSavedPreferences() || { essential: true, analytics: !inEurope(), marketing: false };
@@ -211,7 +226,7 @@
     const policyPages = ['privacy-policy', 'cookie-policy', 'dmca', 'contact', 'terms-of-service'];
     const isPolicyPage = policyPages.some(page => window.location.pathname.includes(page));
 
-    if (!hasConsent() && !isPolicyPage && inEurope()) {
+    if (!hasConsent() && !isPolicyPage && inEurope() && !googleCmpOwnsConsent()) {
       if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', createBanner);
       } else {
@@ -230,6 +245,13 @@
       saveConsent({ essential: true, analytics: false, marketing: false });
     },
     reset: function () {
+      // Cookie Settings in Europe reopens Google's consent dialog, where the
+      // visitor's ad and analytics choices actually live.
+      var fc = window.googlefc;
+      if (googleCmpOwnsConsent() && fc && typeof fc.showRevocationMessage === 'function') {
+        fc.showRevocationMessage();
+        return;
+      }
       document.cookie = `${COOKIE_NAME}=;expires=Thu, 01 Jan 1970 00:00:00 UTC;path=/;`;
       if (!document.getElementById('cookieConsentBanner')) {
         createBanner();

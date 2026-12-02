@@ -79,7 +79,10 @@
         ad_personalization: marketing ? 'granted' : 'denied',
         functionality_storage: 'granted',
         security_storage: 'granted',
-        wait_for_update: saved || !europe ? 0 : 500
+        // In Europe the update comes from Google's consent platform (Consent
+        // Mode is enabled in AdSense Privacy & messaging), which loads after
+        // the AdSense script; give it time before the first hit goes out.
+        wait_for_update: saved || !europe ? 0 : 2000
       });
       if (!saved && !europe) {
         gtag('consent', 'default', {

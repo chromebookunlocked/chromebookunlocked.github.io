@@ -17,3 +17,7 @@ Run `npm run build` after changing ad code. Post-build checks validate every gen
 ## Consent and policy
 
 Google's certified consent-management platform and privacy messages must be enabled in AdSense for regions where consent is required. Do not fabricate consent strings or replace Google's native anchor with a floating display unit. Keep ad containers visually separated from game controls and navigation.
+
+In Europe (EEA, United Kingdom, Switzerland) Google's consent dialog, served by the AdSense script through Privacy & messaging, is the only consent dialog: it collects the IAB TCF consent that every ad request must carry (the Policy Center "User consent requirement: low coverage" issue), and with Consent Mode enabled in the European regulations settings it also updates Google Analytics. The site's own banner in `assets/cookie-consent.js` stays out of the way on pages that load the AdSense script; the footer's Cookie Settings link reopens Google's dialog there. The banner still serves pages without the AdSense script and visitors outside Europe.
+
+To check the dialog on the live site from Europe, open any page with `?fc=alwaysshow&fctype=gdpr` in a browser without cookies for the site; Google's dialog must appear.
